@@ -1,0 +1,9 @@
+# Transmet l'en-tête Authorization à PHP (souvent masqué par Apache sous XAMPP)
+CGIPassAuth On
+RewriteEngine On
+RewriteCond %{HTTP:Authorization} ^(.*)
+RewriteRule .* - [E=HTTP_AUTHORIZATION:%1]
+
+# L'API est accessible ; le dossier config ne l'est pas
+Require all granted
+Options -Indexes
