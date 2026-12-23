@@ -1,12 +1,14 @@
 import { useLayoutEffect, useState } from 'react';
-import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, Switch, Text, View } from 'react-native';
 import { userService } from '../api/userService';
 import { useAuth } from '../context/AuthContext';
 import { Bouton, Carte, Champ, MessageErreur } from '../components/ui';
-import { couleurs, espace, ROLES } from '../theme';
+import { espace, largeurMax, ROLES } from '../theme';
+import { creerStyles } from '../context/ThemeContext';
 
 // Même écran pour créer (pas de paramètre) ou modifier (paramètre "utilisateur")
 export default function UserFormScreen({ navigation, route }) {
+  const { styles, couleurs } = useStyles();
   const existant = route.params?.utilisateur;
   const { utilisateur: moi } = useAuth();
   const estMoi = existant?.id === moi.id;
@@ -139,7 +141,7 @@ export default function UserFormScreen({ navigation, route }) {
         </Carte>
 
         <View style={{ marginTop: espace.l }}>
-          <Bouton titre="Enregistrer" onPress={enregistrer} chargement={chargement} icone="checkmark" />
+          <Bouton titre="Enregistrer" onPress={enregistrer} chargement={chargement} />
         </View>
         {existant && !estMoi && (
           <View style={{ marginTop: espace.m }}>
@@ -151,9 +153,9 @@ export default function UserFormScreen({ navigation, route }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = creerStyles((couleurs) => ({
   page: { flex: 1, backgroundColor: couleurs.fond },
-  contenu: { padding: espace.m, paddingBottom: espace.xl },
+  contenu: { ...largeurMax, padding: espace.m, paddingBottom: espace.xl },
   libelle: { fontSize: 14, fontWeight: '600', color: couleurs.texte, marginBottom: espace.xs },
   aide: { fontSize: 12, color: couleurs.texteDoux },
   roles: { flexDirection: 'row', flexWrap: 'wrap', marginBottom: espace.s },
@@ -168,4 +170,4 @@ const styles = StyleSheet.create({
   },
   roleTexte: { fontWeight: '600', color: couleurs.texteDoux },
   actif: { flexDirection: 'row', alignItems: 'center', marginTop: espace.s },
-});
+}));

@@ -44,3 +44,12 @@ yarn-error.*
 .vscode/
 .idea/
 Thumbs.db
+
+# Photos envoyées depuis le téléphone
+api/uploads/*
+!api/uploads/.htaccess
+
+# Réglages propres à un PC
+api/config/local.php
+lancer.bat
+pousser.bat

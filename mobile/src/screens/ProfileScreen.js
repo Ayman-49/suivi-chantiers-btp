@@ -1,11 +1,21 @@
 import { useState } from 'react';
-import { Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
 import { useAuth } from '../context/AuthContext';
+import { useTheme } from '../context/ThemeContext';
 import { authService } from '../api/authService';
 import { BadgeRole, Bouton, Carte, Champ, Initiales, MessageErreur } from '../components/ui';
-import { couleurs, espace } from '../theme';
+import { Segments } from '../components/chantier';
+import { espace, largeurMax } from '../theme';
+import { creerStyles } from '../context/ThemeContext';
+
+const MODES = [
+  { cle: 'clair', libelle: 'Clair', icone: 'sunny-outline' },
+  { cle: 'sombre', libelle: 'Sombre', icone: 'moon-outline' },
+];
 
 export default function ProfileScreen() {
+  const { styles } = useStyles();
+  const { mode, choisir } = useTheme();
   const { utilisateur, deconnexion, mettreAJourUtilisateur } = useAuth();
 
   const [nom, setNom] = useState(utilisateur.nom);
@@ -74,6 +84,9 @@ export default function ProfileScreen() {
           </View>
         </Carte>
 
+        <Text style={styles.section}>Apparence</Text>
+        <Segments options={MODES} valeur={mode} onChange={choisir} />
+
         <Text style={styles.section}>Mes informations</Text>
         <Carte>
           <MessageErreur message={erreurProfil} />
@@ -85,7 +98,7 @@ export default function ProfileScreen() {
             keyboardType="phone-pad"
             placeholder="06 12 34 56 78"
           />
-          <Bouton titre="Enregistrer" onPress={enregistrerProfil} chargement={enregistrement} icone="save-outline" />
+          <Bouton titre="Enregistrer" onPress={enregistrerProfil} chargement={enregistrement} />
         </Carte>
 
         <Text style={styles.section}>Mot de passe</Text>
@@ -99,7 +112,6 @@ export default function ProfileScreen() {
             variante="secondaire"
             onPress={changerMotDePasse}
             chargement={changementMdp}
-            icone="key-outline"
           />
         </Carte>
 
@@ -111,19 +123,17 @@ export default function ProfileScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = creerStyles((couleurs) => ({
   page: { flex: 1, backgroundColor: couleurs.fond },
-  contenu: { padding: espace.m, paddingBottom: espace.xl },
+  contenu: { ...largeurMax, padding: espace.m, paddingBottom: espace.xl },
   entete: { flexDirection: 'row', alignItems: 'center' },
-  nom: { fontSize: 20, fontWeight: '800', color: couleurs.texte },
+  nom: { fontSize: 20, fontWeight: '700', color: couleurs.texte },
   email: { fontSize: 14, color: couleurs.texteDoux, marginTop: 2 },
   section: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: couleurs.texteDoux,
-    textTransform: 'uppercase',
+    fontSize: 15,
+    fontWeight: '600',
+    color: couleurs.texte,
     marginTop: espace.l,
     marginBottom: espace.s,
-    marginLeft: espace.xs,
   },
-});
+}));

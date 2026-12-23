@@ -1,15 +1,18 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Alert, FlatList, Pressable, RefreshControl, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, FlatList, Pressable, RefreshControl, Text, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { userService } from '../api/userService';
 import { useAuth } from '../context/AuthContext';
 import { BadgeRole, Chargement, Initiales, MessageErreur } from '../components/ui';
-import { couleurs, espace, ROLES } from '../theme';
+import { BoutonFlottant, Choix, Recherche } from '../components/chantier';
+import { espace, largeurMax, ROLES } from '../theme';
+import { creerStyles } from '../context/ThemeContext';
 
 const FILTRES = [{ cle: '', libelle: 'Tous' }, ...Object.entries(ROLES).map(([cle, r]) => ({ cle, libelle: r.libelle }))];
 
 export default function UsersListScreen({ navigation }) {
+  const { styles, couleurs } = useStyles();
   const { utilisateur: moi } = useAuth();
   const [utilisateurs, setUtilisateurs] = useState([]);
   const [role, setRole] = useState('');
@@ -68,34 +71,16 @@ export default function UsersListScreen({ navigation }) {
   return (
     <View style={styles.page}>
       <View style={styles.barre}>
-        <View style={styles.recherche}>
-          <Ionicons name="search" size={18} color={couleurs.texteDoux} />
-          <TextInput
-            value={recherche}
-            onChangeText={setRecherche}
-            placeholder="Rechercher un nom ou un email"
-            placeholderTextColor={couleurs.texteDoux}
-            style={styles.rechercheChamp}
-            autoCapitalize="none"
-          />
-        </View>
-        <View style={styles.filtres}>
-          {FILTRES.map((f) => (
-            <Pressable
-              key={f.cle}
-              onPress={() => setRole(f.cle)}
-              style={[styles.filtre, role === f.cle && styles.filtreActif]}
-            >
-              <Text style={[styles.filtreTexte, role === f.cle && { color: couleurs.sombre }]}>{f.libelle}</Text>
-            </Pressable>
-          ))}
+        <View style={styles.barreContenu}>
+          <Recherche valeur={recherche} onChange={setRecherche} indication="Nom ou email" />
+          <Choix options={FILTRES} valeur={role} onChange={setRole} defilant />
         </View>
       </View>
 
       <FlatList
         data={utilisateurs}
         keyExtractor={(u) => String(u.id)}
-        contentContainerStyle={{ padding: espace.m, paddingBottom: 96 }}
+        contentContainerStyle={{ ...largeurMax, padding: espace.m, paddingBottom: 96 }}
         refreshControl={
           <RefreshControl
             refreshing={rafraichissement}
@@ -129,67 +114,31 @@ export default function UsersListScreen({ navigation }) {
         )}
       />
 
-      <Pressable
-        style={({ pressed }) => [styles.ajout, pressed && { transform: [{ scale: 0.95 }] }]}
+      <BoutonFlottant
+        icone="person-add-outline"
+        libelle="Nouvel utilisateur"
         onPress={() => navigation.navigate('FormulaireUtilisateur', {})}
-      >
-        <Ionicons name="person-add" size={24} color={couleurs.sombre} />
-      </Pressable>
+      />
     </View>
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = creerStyles((couleurs) => ({
   page: { flex: 1, backgroundColor: couleurs.fond },
-  barre: { backgroundColor: couleurs.carte, padding: espace.m, borderBottomWidth: 1, borderColor: couleurs.bordure },
-  recherche: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: couleurs.fond,
-    borderRadius: 10,
-    paddingHorizontal: 12,
-    height: 44,
-  },
-  rechercheChamp: { flex: 1, marginLeft: espace.s, fontSize: 15, color: couleurs.texte },
-  filtres: { flexDirection: 'row', flexWrap: 'wrap', marginTop: espace.s },
-  filtre: {
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 999,
-    backgroundColor: couleurs.fond,
-    marginRight: espace.s,
-    marginTop: espace.xs,
-  },
-  filtreActif: { backgroundColor: couleurs.primaire },
-  filtreTexte: { fontSize: 13, fontWeight: '600', color: couleurs.texteDoux },
+  barre: { backgroundColor: couleurs.entete, borderBottomWidth: 1, borderColor: couleurs.bordure },
+  barreContenu: { ...largeurMax, paddingHorizontal: espace.m, paddingTop: espace.xs, paddingBottom: 12, gap: 10 },
   ligne: {
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: couleurs.carte,
     padding: 14,
-    borderRadius: 14,
+    borderRadius: 12,
     marginBottom: 10,
     borderWidth: 1,
     borderColor: couleurs.bordure,
   },
-  nom: { fontSize: 16, fontWeight: '700', color: couleurs.texte, flexShrink: 1 },
+  nom: { fontSize: 15, fontWeight: '600', color: couleurs.texte, flexShrink: 1 },
   email: { fontSize: 13, color: couleurs.texteDoux, marginTop: 2 },
-  inactif: { marginLeft: espace.s, fontSize: 11, fontWeight: '700', color: couleurs.erreur },
+  inactif: { marginLeft: espace.s, fontSize: 12, fontWeight: '600', color: couleurs.erreur },
   vide: { textAlign: 'center', color: couleurs.texteDoux, marginTop: espace.xl },
-  ajout: {
-    position: 'absolute',
-    right: espace.l,
-    bottom: espace.l,
-    width: 58,
-    height: 58,
-    borderRadius: 29,
-    backgroundColor: couleurs.primaire,
-    alignItems: 'center',
-    justifyContent: 'center',
-    elevation: 4,
-    shadowColor: '#000',
-    shadowOpacity: 0.2,
-    shadowRadius: 6,
-    shadowOffset: { width: 0, height: 3 },
-  },
-});
+}));

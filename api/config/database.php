@@ -5,6 +5,12 @@ const DB_NAME = 'suivi_chantiers';
 const DB_USER = 'root';
 const DB_PASS = '';
 
+// Réglage propre à un PC (ex. MySQL sur un autre port) : config/local.php, non versionné
+if (is_file(__DIR__ . '/local.php')) {
+    require __DIR__ . '/local.php';
+}
+defined('DB_PORT') || define('DB_PORT', 3306);
+
 // Durée de validité d'un jeton de connexion
 const JETON_DUREE_JOURS = 7;
 
@@ -13,7 +19,7 @@ function db(): PDO
     static $pdo = null;
     if ($pdo === null) {
         $pdo = new PDO(
-            'mysql:host=' . DB_HOST . ';dbname=' . DB_NAME . ';charset=utf8mb4',
+            'mysql:host=' . DB_HOST . ';port=' . DB_PORT . ';dbname=' . DB_NAME . ';charset=utf8mb4',
             DB_USER,
             DB_PASS,
             [

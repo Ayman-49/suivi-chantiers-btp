@@ -1,16 +1,20 @@
 // Composants d'interface réutilisables
-import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useState } from 'react';
+import { ActivityIndicator, Pressable, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { couleurs, espace, ROLES } from '../theme';
+import { espace, ROLES } from '../theme';
+import { creerStyles } from '../context/ThemeContext';
 
 export function Bouton({ titre, onPress, chargement = false, variante = 'primaire', icone, disabled }) {
+  const { styles, couleurs } = useStyles();
   const style = styles[`bouton_${variante}`];
-  const couleurTexte = variante === 'primaire' ? couleurs.sombre : variante === 'danger' ? couleurs.erreur : couleurs.texte;
+  const couleurTexte = variante === 'primaire' ? couleurs.surAction : variante === 'danger' ? couleurs.erreur : couleurs.texte;
   return (
     <Pressable
+      accessibilityRole="button"
       onPress={onPress}
       disabled={chargement || disabled}
-      style={({ pressed }) => [styles.bouton, style, (pressed || disabled) && { opacity: 0.7 }]}
+      style={({ pressed }) => [styles.bouton, style, pressed && { opacity: 0.8 }, disabled && { opacity: 0.45 }]}
     >
       {chargement ? (
         <ActivityIndicator color={couleurTexte} />
@@ -24,14 +28,18 @@ export function Bouton({ titre, onPress, chargement = false, variante = 'primair
   );
 }
 
-export function Champ({ libelle, erreur, ...props }) {
+export function Champ({ libelle, erreur, style, ...props }) {
+  const { styles, couleurs } = useStyles();
+  const [actif, setActif] = useState(false);
   return (
     <View style={{ marginBottom: espace.m }}>
       <Text style={styles.libelle}>{libelle}</Text>
       <TextInput
         placeholderTextColor={couleurs.texteDoux}
-        style={[styles.champ, erreur && { borderColor: couleurs.erreur }]}
         {...props}
+        onFocus={() => setActif(true)}
+        onBlur={() => setActif(false)}
+        style={[styles.champ, actif && { borderColor: couleurs.texteDoux }, erreur && { borderColor: couleurs.erreur }, style]}
       />
       {erreur ? <Text style={styles.erreurChamp}>{erreur}</Text> : null}
     </View>
@@ -39,6 +47,7 @@ export function Champ({ libelle, erreur, ...props }) {
 }
 
 export function MessageErreur({ message }) {
+  const { styles, couleurs } = useStyles();
   if (!message) return null;
   return (
     <View style={styles.erreurBloc}>
@@ -49,15 +58,17 @@ export function MessageErreur({ message }) {
 }
 
 export function BadgeRole({ role }) {
-  const r = ROLES[role] || { libelle: role, couleur: couleurs.texteDoux };
+  const { styles } = useStyles();
+  const r = ROLES[role] || { libelle: role };
   return (
-    <View style={[styles.badge, { backgroundColor: `${r.couleur}1A` }]}>
-      <Text style={[styles.badgeTexte, { color: r.couleur }]}>{r.libelle}</Text>
+    <View style={styles.badge}>
+      <Text style={styles.badgeTexte}>{r.libelle}</Text>
     </View>
   );
 }
 
 export function Chargement() {
+  const { styles, couleurs } = useStyles();
   return (
     <View style={styles.centre}>
       <ActivityIndicator size="large" color={couleurs.primaire} />
@@ -66,10 +77,12 @@ export function Chargement() {
 }
 
 export function Carte({ children, style }) {
+  const { styles } = useStyles();
   return <View style={[styles.carte, style]}>{children}</View>;
 }
 
 export function Initiales({ nom, taille = 44 }) {
+  const { styles } = useStyles();
   const lettres = (nom || '?')
     .split(' ')
     .filter(Boolean)
@@ -83,20 +96,20 @@ export function Initiales({ nom, taille = 44 }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = creerStyles((couleurs) => ({
   ligne: { flexDirection: 'row', alignItems: 'center' },
   bouton: {
-    height: 50,
-    borderRadius: 12,
+    height: 48,
+    borderRadius: 10,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: espace.m,
   },
-  bouton_primaire: { backgroundColor: couleurs.primaire },
+  bouton_primaire: { backgroundColor: couleurs.action },
   bouton_secondaire: { backgroundColor: couleurs.carte, borderWidth: 1, borderColor: couleurs.bordure },
-  bouton_danger: { backgroundColor: couleurs.erreurFond },
-  boutonTexte: { fontSize: 16, fontWeight: '700' },
-  libelle: { fontSize: 14, fontWeight: '600', color: couleurs.texte, marginBottom: espace.xs },
+  bouton_danger: { borderWidth: 1, borderColor: couleurs.bordure, backgroundColor: couleurs.carte },
+  boutonTexte: { fontSize: 15, fontWeight: '600' },
+  libelle: { fontSize: 14, fontWeight: '500', color: couleurs.texte, marginBottom: 6 },
   champ: {
     height: 48,
     borderWidth: 1,
@@ -104,7 +117,8 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     paddingHorizontal: 14,
     fontSize: 16,
-    backgroundColor: couleurs.blanc,
+    outlineWidth: 0,
+    backgroundColor: couleurs.saisie,
     color: couleurs.texte,
   },
   erreurChamp: { color: couleurs.erreur, fontSize: 13, marginTop: espace.xs },
@@ -117,16 +131,16 @@ const styles = StyleSheet.create({
     marginBottom: espace.m,
   },
   erreurTexte: { color: couleurs.erreur, marginLeft: espace.s, flex: 1 },
-  badge: { paddingHorizontal: 10, paddingVertical: 3, borderRadius: 999, alignSelf: 'flex-start' },
-  badgeTexte: { fontSize: 12, fontWeight: '700' },
+  badge: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6, backgroundColor: couleurs.neutre, alignSelf: 'flex-start' },
+  badgeTexte: { fontSize: 12, fontWeight: '600', color: couleurs.texte },
   centre: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: couleurs.fond },
   carte: {
     backgroundColor: couleurs.carte,
-    borderRadius: 14,
+    borderRadius: 12,
     padding: espace.m,
     borderWidth: 1,
     borderColor: couleurs.bordure,
   },
-  avatar: { backgroundColor: couleurs.sombre, alignItems: 'center', justifyContent: 'center' },
-  avatarTexte: { color: couleurs.primaire, fontWeight: '800' },
-});
+  avatar: { backgroundColor: couleurs.neutre, alignItems: 'center', justifyContent: 'center' },
+  avatarTexte: { color: couleurs.texte, fontWeight: '600' },
+}));
