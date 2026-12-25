@@ -61,6 +61,10 @@ Projet de développement mobile, 4e année Ingénierie Informatique et Réseaux,
 
 L'application propose aussi un mode clair et un mode sombre, et une vue 3D des chantiers selon leur avancement.
 
+## Version autonome de Mohamed Amine
+
+Le projet principal est conserve a la racine. La version autonome de son module taches et incidents est disponible dans [`mohamed-amine-taches-incidents/`](mohamed-amine-taches-incidents/), avec son application Expo, son API PHP et ses instructions de lancement.
+
 ## Technologies
 
 - **Mobile** : React Native 0.88, Expo SDK 58, React Navigation 7, Context API, AsyncStorage et SecureStore
